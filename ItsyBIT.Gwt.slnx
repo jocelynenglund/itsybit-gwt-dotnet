@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ItsyBIT.Decisions/ItsyBIT.Decisions.csproj" />
+    <Project Path="src/ItsyBIT.Gwt.Beyond/ItsyBIT.Gwt.Beyond.csproj" />
+    <Project Path="src/ItsyBIT.Gwt/ItsyBIT.Gwt.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ItsyBIT.Gwt.Beyond.Tests/ItsyBIT.Gwt.Beyond.Tests.csproj" />
+    <Project Path="tests/ItsyBIT.Gwt.Tests/ItsyBIT.Gwt.Tests.csproj" />
+  </Folder>
+</Solution>

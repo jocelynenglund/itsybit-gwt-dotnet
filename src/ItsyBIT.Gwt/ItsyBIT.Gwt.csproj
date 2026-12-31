@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Given / When / Then for event-sourced slices, exporting the scenarios Event Book builds an
+       app's event model from. Its only dependency is ItsyBIT.Decisions (itself dependency-free):
+       no store and no test framework. -->
+  <PropertyGroup>
+    <PackageId>ItsyBIT.Gwt</PackageId>
+    <IsTestProject>false</IsTestProject>
+    <Description>Given/When/Then scenarios for pure event-sourced slices (Decide(history, command) over plain classes), with any event store and any test framework. Exports the event model the tests describe.</Description>
+    <PackageTags>event-sourcing;testing;given-when-then;bdd;event-modeling;decider;cqrs</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ItsyBIT.Decisions\ItsyBIT.Decisions.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="ItsyBIT.Gwt.Tests" />
+  </ItemGroup>
+
+</Project>

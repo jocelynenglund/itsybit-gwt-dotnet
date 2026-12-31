@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The one type a slice's pure Decide returns. Production code references it, so it can't live
+       in the test package; it has no dependencies, so a domain project can always take it. -->
+  <PropertyGroup>
+    <PackageId>ItsyBIT.Decisions</PackageId>
+    <!-- Frozen: a process that loads several apps' assemblies side by side may find an older copy
+         first, and .NET refuses one with a lower number than an app was built against. Raise it
+         only for a breaking change. FileVersion follows the package. -->
+    <AssemblyVersion>0.6.0.0</AssemblyVersion>
+    <FileVersion>$(Version.Split('-')[0])</FileVersion>
+    <Description>Decision: what a pure event-sourced Decide(history, command) returns: the events to append, or why not. No dependencies; works with any event store.</Description>
+    <PackageTags>event-sourcing;decider;cqrs;event-modeling</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+</Project>

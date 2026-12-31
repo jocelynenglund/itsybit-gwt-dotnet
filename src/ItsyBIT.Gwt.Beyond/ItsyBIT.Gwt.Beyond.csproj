@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- gwt-beyond: what the slice code does that a plan's scenarios never ask for. A command-line
+       tool; apps take no dependency on it, and it needs nothing added to their projects. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>ItsyBIT.Gwt.Beyond</RootNamespace>
+    <AssemblyName>gwt-beyond</AssemblyName>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <PackAsTool>true</PackAsTool>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <ToolCommandName>gwt-beyond</ToolCommandName>
+    <PackageId>ItsyBIT.Gwt.Beyond</PackageId>
+    <PackageTags>event-sourcing;testing;given-when-then;event-modeling;coverage</PackageTags>
+    <Description>Runs only the Given/When/Then scenarios a plan has, and lists the Decide/Project code none of them reaches.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.0.0" />
+  </ItemGroup>
+
+</Project>

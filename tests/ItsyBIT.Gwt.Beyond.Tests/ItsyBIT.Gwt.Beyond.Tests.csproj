@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />
+    <PackageReference Include="Shouldly" Version="4.2.1" />
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <Using Include="Shouldly" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\ItsyBIT.Gwt.Beyond\ItsyBIT.Gwt.Beyond.csproj" />
+    <ProjectReference Include="..\..\src\ItsyBIT.Gwt\ItsyBIT.Gwt.csproj" />
+  </ItemGroup>
+
+  <!-- the app the tool is run on: copied out and built by the tests, never part of this build -->
+  <ItemGroup>
+    <Compile Remove="Fixture\**" />
+    <None Include="Fixture\**" Exclude="Fixture\**\bin\**;Fixture\**\obj\**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

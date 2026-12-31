@@ -1,0 +1,20 @@
+{
+  "format": "event-book-model",
+  "version": 1,
+  "name": "Chore chart",
+  "chapters": [
+    { "name": "Chores", "slices": [
+      { "name": "Add a chore", "kind": "change", "scenarios": [
+        { "name": "Dishes at two stars" },
+        { "name": "A chore needs a name" }
+      ] },
+      { "name": "Done", "kind": "change", "scenarios": [ { "name": "done  for TWO stars" }, { "name": "Wrong on purpose" } ] },
+      { "name": "Rename", "kind": "change", "scenarios": [ { "name": "Renaming a chore" } ] },
+      { "name": "List", "kind": "view", "scenarios": [ { "name": "The list shows the chores" } ] },
+      { "name": "Again", "kind": "automation", "scenarios": [ { "name": "A done chore comes back" }, { "name": "Never written" } ] }
+    ] },
+    { "name": "Children", "slices": [
+      { "name": "Stars", "kind": "view", "scenarios": [ { "name": "Stars add up" } ] }
+    ] }
+  ]
+}

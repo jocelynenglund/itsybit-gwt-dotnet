@@ -1,0 +1,47 @@
+name: Publish NuGet
+
+# All three packages, at the tag's version, to nuget.org.
+# Usage:  git tag v1.0.0 && git push origin v1.0.0
+# Trusted publishing: nuget.org trusts this workflow file in this repo and hands out a key that
+# lasts an hour, so no key is stored. NUGET_USER is the nuget.org profile name, not an email.
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Test
+        run: |
+          dotnet test tests/ItsyBIT.Gwt.Tests -c Release
+          dotnet test tests/ItsyBIT.Gwt.Beyond.Tests -c Release
+
+      - name: Pack
+        run: |
+          for p in ItsyBIT.Decisions ItsyBIT.Gwt ItsyBIT.Gwt.Beyond; do
+            dotnet pack src/$p -c Release -p:Version=${GITHUB_REF_NAME#v} -p:ContinuousIntegrationBuild=true -o artifacts
+          done
+
+      - name: Log in to nuget.org
+        id: login
+        uses: NuGet/login@v1
+        with:
+          user: ${{ vars.NUGET_USER }}
+
+      - name: Push
+        run: >-
+          dotnet nuget push "artifacts/*.nupkg"
+          --source https://api.nuget.org/v3/index.json
+          --api-key ${{ steps.login.outputs.NUGET_API_KEY }}
+          --skip-duplicate
