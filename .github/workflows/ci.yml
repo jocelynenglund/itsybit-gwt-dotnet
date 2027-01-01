@@ -18,3 +18,9 @@ jobs:
           dotnet-version: '10.0.x'
       - run: dotnet test tests/ItsyBIT.Gwt.Tests -c Release
       - run: dotnet test tests/ItsyBIT.Gwt.Beyond.Tests -c Release
+      # the example, with the published packages, as its README says
+      - working-directory: examples/Chores
+        run: |
+          dotnet tool restore
+          dotnet test tests/Chores.Tests
+          dotnet gwt-beyond --plan docs/plan.json --project tests/Chores.Tests/Chores.Tests.csproj --fail-on refusals

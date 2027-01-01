@@ -39,6 +39,13 @@ Refusals (1)
   have other branches listed from day one.
 - The same code and plan give the same output, byte for byte.
 
+## In your automatic tests
+
+[examples/Chores](https://github.com/jocelynenglund/itsybit-gwt-dotnet/tree/main/examples/Chores) is a
+small app with the plan check next to its tests: the tool manifest, a GitHub Actions job, what to tell
+a coding agent, and how to start in an app that already exists. It shows an agent adding its own rule
+with its own test, and the check stopping it.
+
 ## What the app needs
 
 Its test project uses `ItsyBIT.Gwt`, and the .NET SDK can build it.
