@@ -154,8 +154,20 @@ public class FailOnTests(Ran ran) : IClassFixture<Ran>
     {
         var (exit, output, error) = ran.App.Beyond(null, "--json", "--fail-on", "refusals");
         exit.ShouldBe(1);
-        error.ShouldContain("gwt-beyond: --fail-on refusals: 2 refusals no planned scenario reaches\n");
+        error.ShouldContain("✖ gwt-beyond: --fail-on refusals: 2 refusals no planned scenario reaches\n");
         output.ShouldBe(ran.Json.Out);
+    }
+
+    [Theory]
+    [InlineData(null, false, "")]
+    [InlineData("refusals", false, "  ✖ A.cs:1  refusal")]
+    [InlineData("all", false, "  ✖ A.cs:1  refusal|  ✖ A.cs:1  slice|  ✖ A.cs:1  branch")]
+    [InlineData("refusals", true, "\u001b[31m  ✖ A.cs:1  refusal\u001b[39m")]
+    public void What_stops_the_build_is_marked_as_a_failure_and_nothing_else_is(string? failOn, bool colour, string marked)
+    {
+        string[] kinds = ["refusal", "slice", "branch", "small"];
+        var report = new Report(new PlanSummary(1, 1, [], []), [], [], [.. kinds.Select(k => new Unreached("A.cs", 1, k, k))]);
+        string.Join('|', report.ToText(all: true, noSlice: 0, failOn, colour).Split('\n').Where(l => l.Contains('✖'))).ShouldBe(marked);
     }
 
     [Theory]

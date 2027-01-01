@@ -34,7 +34,8 @@ Refusals (1)
   for another program; small fallbacks are in it, with `"kind": "small"`.
 - **It only reports, unless you ask it to block.** Exit 0 whether or not anything is listed.
   `--fail-on refusals` exits 1 when a refusal is listed, `--fail-on all` also for other branches and
-  whole slices; small fallbacks never block. Exit 2 always means it couldn't check: a wrong plan
+  whole slices; small fallbacks never block. What stops the build is marked as a failure: `✖`, and
+  red in a terminal (not with `NO_COLOR`). Exit 2 always means it couldn't check: a wrong plan
   file, no planned scenario with a test, or tests that can't be built or run. Start with `refusals`: most apps
   have other branches listed from day one.
 - The same code and plan give the same output, byte for byte.

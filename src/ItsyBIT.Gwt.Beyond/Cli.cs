@@ -10,17 +10,17 @@ public static class Cli
     public const string Usage = "usage: gwt-beyond --plan <file> --project <test csproj> [--json] [--all] [--fail-on refusals|all]";
 
     /// <summary>0 = a report, 1 = one that --fail-on stops the build for, 2 = wrong input or tests that can't run.</summary>
-    public static int Run(string[] args, TextWriter output, TextWriter error)
+    public static int Run(string[] args, TextWriter output, TextWriter error, bool outputColour = false, bool errorColour = false)
     {
         try
         {
             if (args.Any(a => a is "--help" or "-h")) { output.WriteLine(Usage); return 0; }
             var options = Parse(args);
             var result = Beyond.Run(options);
-            output.Write(options.Json ? result.Report.ToJson() : result.Report.ToText(options.All, result.NoSlice));
+            output.Write(options.Json ? result.Report.ToJson() : result.Report.ToText(options.All, result.NoSlice, options.FailOn, outputColour));
             foreach (var note in result.Notes) error.WriteLine($"gwt-beyond: {note}");
             if (result.Report.Blocked(options.FailOn) is not { } why) return 0;
-            error.WriteLine($"gwt-beyond: {why}");
+            error.WriteLine(Report.Red($"✖ gwt-beyond: {why}", errorColour));
             return 1;
         }
         catch (Refusal refusal)
