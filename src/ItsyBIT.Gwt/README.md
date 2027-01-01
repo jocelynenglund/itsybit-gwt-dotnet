@@ -1,5 +1,31 @@
 # ItsyBIT.Gwt
 
+## How it works
+
+You write down what should happen, as a small story:
+
+- **Given** what has already happened: *the dishes were added, and Nova took them*
+- **When** somebody does something: *Nils tries to take them*
+- **Then** this is the answer: *"Someone else has taken that one"*
+
+The library gives the "Given" to your code, runs the "When", and checks that the answer is the "Then". It needs no database or server, so it's quick.
+
+The same stories can be saved as a picture of your app, so you can compare what you planned with what was built. And `gwt-beyond` shows you the rules in the code that no story asked for.
+
+```
+  Plan                 Test                  Code
+  the stories   --->   each story,    --->   makes every
+  you want             as a test             test pass
+      ^                                          |
+      |                                          v
+      +--------------   Check   <----------------+
+           gwt-beyond: is there a rule in
+           the code that no story asked for?
+           Add it to the plan, or take it out.
+```
+
+## The details
+
 Given / When / Then scenarios for event-sourced slices. They run as ordinary unit tests (xunit,
 NUnit, anything: a failure throws `GwtAssertionException`). With `GWT_EXPORT` set, they also
 write down the event model they describe, using the events the code really produced, and
