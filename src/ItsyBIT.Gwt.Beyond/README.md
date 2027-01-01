@@ -26,8 +26,13 @@ Refusals (1)
   one scenario has on each side matches even if the chapter is named differently, and is listed as
   such. Planned scenarios without a test, and tests that aren't in the plan, are listed too.
   Failing and pending planned scenarios are named.
-- **Looked at** are the files your scenarios name as their slice (the export's `slice`). A slice
-  with no planned scenario is one line, "the whole slice". HTTP endpoint code in those files
+- **A plan in more than one book:** give `--plan` once for each file. Two slices in different chapters
+  can have a scenario with the same title. Then the chapter decides which is which, so name the
+  chapters in your tests as the plan does.
+- **Looked at** are the files your scenarios name as their slice (the export's `slice`), and the
+  slices no scenario names: every static `Decide`, and every static `Project` that folds a list, in
+  the projects your test project references. A slice that no planned scenario runs is listed as "the
+  whole slice", and so is every refusal in it. HTTP endpoint code in those files
   (methods that take or give `HttpContext`, `IResult` and the like, and `Map…` handlers) is left
   out: no scenario can run it.
 - **`--all`** also shows the small fallbacks (`?? null`, `: 0`). **`--json`** gives the whole report
@@ -93,9 +98,9 @@ the plan.
 - **Choices with no code of their own:** an `if` without `else` that was always true; the null side
   of `?.`; one alternative of a pattern (`is Started or Reopened`); one of two stacked `case`
   labels.
-- **Code outside the slice files:** shared folds and helpers in other files, stores, endpoints. A
-  slice that no test at all has a scenario for is not known to be a slice, so a file of its own
-  isn't looked at.
+- **Code outside the slice files:** shared folds and helpers in other files, stores, endpoints.
+- **A slice with a method of another name.** One that no scenario names is found by `Decide` or
+  `Project`; if your slices are called something else, it isn't looked at.
 - **Inside an expression tree** (`Expression<Func<…>>`) no probe fits. Each such place is named on
   stderr, never passed over.
 - **What runs while a scenario builds its Given events** counts as reached. Field initializers are

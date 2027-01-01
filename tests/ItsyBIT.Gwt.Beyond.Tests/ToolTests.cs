@@ -81,6 +81,11 @@ public class ReportTests(Ran ran) : IClassFixture<Ran>
             "branch App/Chores.cs:32 1 => 1",
             "branch App/Chores.cs:32 5 => 10",
             "slice App/Chores.cs:39 the whole slice (RemoveSlice.Decide)",
+            // no scenario names these slices
+            "slice App/Swap.cs:10 the whole slice (SwapSlice.Decide)",
+            "refusal App/Swap.cs:12 if (from == to) return Decision.Invalid(\"you can't swap with yourself\");",
+            "refusal App/Swap.cs:15 : Decision.Conflict(\"nothing to swap\");",
+            "slice App/Swap.cs:21 the whole slice (SwapList.Project)",
             "branch App/Views.cs:15 rows.RemoveAll(r => r.Name == removed.Name);",
             "branch App/Views.cs:22 return \"number \" + number;",
             "small App/Views.cs:23 : new()",
@@ -143,7 +148,7 @@ public class ReportTests(Ran ran) : IClassFixture<Ran>
         output.ShouldStartWith("9 scenarios in the plan, 8 with a test, 1 without.\n");
         output.ShouldContain("+ 2 small fallbacks (?? null, : 0): --all shows them");
         output.ShouldNotContain("? 5");
-        output.IndexOf("Refusals (2)").ShouldBeLessThan(output.IndexOf("Other branches ("));
+        output.IndexOf("Refusals (4)").ShouldBeLessThan(output.IndexOf("Other branches ("));
     }
 }
 
@@ -154,7 +159,7 @@ public class FailOnTests(Ran ran) : IClassFixture<Ran>
     {
         var (exit, output, error) = ran.App.Beyond(null, "--json", "--fail-on", "refusals");
         exit.ShouldBe(1);
-        error.ShouldContain("✖ gwt-beyond: --fail-on refusals: 2 refusals no planned scenario reaches\n");
+        error.ShouldContain("✖ gwt-beyond: --fail-on refusals: 4 refusals no planned scenario reaches\n");
         output.ShouldBe(ran.Json.Out);
     }
 
@@ -191,6 +196,37 @@ public class FailOnTests(Ran ran) : IClassFixture<Ran>
         output.ShouldBeEmpty();
         error.ShouldContain("--fail-on");
     }
+}
+
+public class SeveralPlansTests(Ran ran) : IClassFixture<Ran>
+{
+    // a scenario two books have counts once, so the same plan twice is the same report
+    [Fact]
+    public void Plans_are_read_together()
+    {
+        var (exit, output, error) = ran.App.Beyond(null, "--json", "--plan", ran.App.Without("A chore needs a name"));
+        exit.ShouldBe(0, error);
+        var plan = JsonDocument.Parse(output).RootElement.GetProperty("plan");
+        plan.GetProperty("scenarios").GetInt32().ShouldBe(10);   // the nine, and the one that was renamed
+        plan.GetProperty("matched").GetInt32().ShouldBe(8);
+    }
+
+    [Fact]
+    public void One_that_isnt_there_is_exit_2() =>
+        ran.App.Beyond(null, "--plan", "missing.json").Exit.ShouldBe(2);
+}
+
+public class SliceFinderTests
+{
+    [Theory]
+    [InlineData("static object Decide(Chore? state, Add c) => c;", 1)]
+    [InlineData("static int Project(IReadOnlyList<object> history) => 0;", 1)]
+    [InlineData("static int Project(object[] history) { return 0; }", 1)]
+    [InlineData("static double Project(double x) => x;", 0)]
+    [InlineData("object Decide(Add c) => c;", 0)]
+    [InlineData("static int Count(IReadOnlyList<object> history) => 0;", 0)]
+    public void Knows_a_slice_by_its_method(string member, int found) =>
+        SliceFinder.In($"namespace N; class C {{ {member} }}", "C.cs").Count().ShouldBe(found);
 }
 
 public class WrongInputTests

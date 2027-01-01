@@ -286,12 +286,13 @@ public sealed partial class SliceProbes
 
     /// <summary>
     /// What the hits leave out, outermost first: neighbouring statements are one piece, and every
-    /// refusal inside a piece is its own line. <paramref name="skip"/>: slices listed whole.
+    /// refusal inside a piece is its own line. <paramref name="skip"/>: left out; <paramref name="only"/>: nothing outside these.
     /// </summary>
-    public IEnumerable<Unreached> NotReached(string file, IReadOnlySet<int> hit, IReadOnlyList<SyntaxNode> skip)
+    public IEnumerable<Unreached> NotReached(string file, IReadOnlySet<int> hit, IReadOnlyList<SyntaxNode> skip, IReadOnlyList<SyntaxNode>? only = null)
     {
         var missed = Probes
-            .Where(p => p.Mode != ProbeMode.None && !hit.Contains(p.Id) && !skip.Any(s => s.Span.Contains(p.Node.Span)))
+            .Where(p => p.Mode != ProbeMode.None && !hit.Contains(p.Id) && !skip.Any(s => s.Span.Contains(p.Node.Span))
+                        && (only is null || only.Any(s => s.Span.Contains(p.Node.Span))))
             .OrderBy(p => p.Node.SpanStart).ThenByDescending(p => p.Node.Span.Length)
             .ToList();
 

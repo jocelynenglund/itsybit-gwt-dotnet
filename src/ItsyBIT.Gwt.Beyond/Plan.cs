@@ -11,6 +11,20 @@ public static class Plan
         "that is a book's raw event list, not a plan. Export the book as JSON (☰ → Export… → JSON, " +
         "or the agent tool export_file {format: \"model\"}).";
 
+    /// <summary>Every plan's scenarios; one that an earlier file has too (same chapter and title) counts once.</summary>
+    public static IReadOnlyList<Planned> Read(IEnumerable<string> files)
+    {
+        var all = new List<Planned>();
+        var had = new HashSet<(string, string)>();
+        foreach (var file in files)
+        {
+            var own = Read(file).Where(s => !had.Contains(Matching.Key(s.Chapter, s.Title))).ToList();
+            had.UnionWith(own.Select(s => Matching.Key(s.Chapter, s.Title)));
+            all.AddRange(own);
+        }
+        return all;
+    }
+
     public static IReadOnlyList<Planned> Read(string file)
     {
         string text;
