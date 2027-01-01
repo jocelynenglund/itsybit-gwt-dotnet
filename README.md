@@ -321,4 +321,6 @@ All of this runs only when `GWT_EXPORT` is set.
 
 ## Changes
 
+- **1.1.0**: `gwt-beyond --fail-on refusals` (or `all`) exits 1 when code no planned scenario reaches is
+  listed, so a build can stop on it. Without it nothing changes.
 - **1.0.0**: the first public release.

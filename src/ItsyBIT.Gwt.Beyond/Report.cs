@@ -20,6 +20,15 @@ public sealed record Report(PlanSummary Plan, IReadOnlyList<Tested> TestsNotInPl
 
     public string ToJson() => JsonSerializer.Serialize(this, Json) + "\n";
 
+    /// <summary>Why --fail-on stops the build, or null when it doesn't. Small fallbacks never do.</summary>
+    public string? Blocked(string? failOn)
+    {
+        if (failOn is null) return null;
+        var n = Beyond.Count(u => u.Kind == "refusal" || (failOn == "all" && u.Kind is "slice" or "branch"));
+        var what = failOn == "refusals" ? (n == 1 ? "refusal" : "refusals") : n == 1 ? "piece of code" : "pieces of code";
+        return n > 0 ? $"--fail-on {failOn}: {n} {what} no planned scenario reaches" : null;
+    }
+
     public string ToText(bool all, int noSlice)
     {
         var text = new StringBuilder();

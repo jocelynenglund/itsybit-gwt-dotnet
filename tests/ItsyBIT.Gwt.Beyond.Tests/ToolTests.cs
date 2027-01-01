@@ -147,6 +147,40 @@ public class ReportTests(Ran ran) : IClassFixture<Ran>
     }
 }
 
+public class FailOnTests(Ran ran) : IClassFixture<Ran>
+{
+    [Fact]
+    public void Stops_the_build_and_says_why_with_the_same_report()
+    {
+        var (exit, output, error) = ran.App.Beyond(null, "--json", "--fail-on", "refusals");
+        exit.ShouldBe(1);
+        error.ShouldContain("gwt-beyond: --fail-on refusals: 2 refusals no planned scenario reaches\n");
+        output.ShouldBe(ran.Json.Out);
+    }
+
+    [Theory]
+    [InlineData("refusals", "slice branch small", null)]
+    [InlineData("all", "small", null)]
+    [InlineData(null, "refusal", null)]
+    [InlineData("refusals", "refusal small", "--fail-on refusals: 1 refusal no planned scenario reaches")]
+    [InlineData("all", "slice", "--fail-on all: 1 piece of code no planned scenario reaches")]
+    [InlineData("all", "refusal slice branch small", "--fail-on all: 3 pieces of code no planned scenario reaches")]
+    public void Small_fallbacks_never_block(string? failOn, string kinds, string? why) =>
+        new Report(new PlanSummary(1, 1, [], []), [], [], [.. kinds.Split(' ').Select(k => new Unreached("A.cs", 1, "x", k))]).Blocked(failOn).ShouldBe(why);
+
+    [Theory]
+    [InlineData("--fail-on", "refusal")]
+    [InlineData("--fail-on", "")]
+    [InlineData("--fail-on")]
+    public void A_word_it_doesnt_know_is_exit_2_never_a_pass(params string[] args)
+    {
+        var (exit, output, error) = ran.App.Beyond(null, args);
+        exit.ShouldBe(2);
+        output.ShouldBeEmpty();
+        error.ShouldContain("--fail-on");
+    }
+}
+
 public class WrongInputTests
 {
     private static (int Exit, string Out, string Error) Run(string plan, string name = "plan.json")
