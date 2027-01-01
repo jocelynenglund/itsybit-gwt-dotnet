@@ -321,6 +321,9 @@ All of this runs only when `GWT_EXPORT` is set.
 
 ## Changes
 
+- **1.2.0**: `gwt-beyond` no longer passes over slices without scenarios. It finds the ones no scenario
+  names, and lists the refusals in a slice no planned scenario runs, so `--fail-on refusals` stops on
+  them: a build that passed on 1.1 can fail. `--plan` can be given more than once.
 - **1.1.1**: with `--fail-on`, what stops the build is marked `✖`, and red in a terminal.
 - **1.1.0**: `gwt-beyond --fail-on refusals` (or `all`) exits 1 when code no planned scenario reaches is
   listed, so a build can stop on it. Without it nothing changes.

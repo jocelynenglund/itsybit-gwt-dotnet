@@ -27,7 +27,7 @@ public static partial class Beyond
 
     public static Result Run(Options options)
     {
-        var plan = Plan.Read(options.Plan);
+        var plan = Plan.Read(options.Plans);
         using var work = new Workspace(options.Project);
         var hooks = new Hooks(work.Repo);
 
@@ -61,7 +61,12 @@ public static partial class Beyond
         var selected = matches.Selected.Select(t => (t.Chapter, t.Title)).ToHashSet();
 
         // ── second run: probes in the slice files, the planned tests only ──
-        var slices = listed.Exported.Where(e => e.Slice is not null).Select(e => e.Slice!).Distinct()
+        var named = listed.Exported.Where(e => e.Slice is not null).Select(e => e.Slice!).Distinct().ToList();
+        // the ones no scenario names, planned or not
+        var others = SliceFinder.Find(work.Repo, work.Project)
+            .Where(f => !named.Any(s => s.File == f.File && s.Type == f.Type && s.Method == f.Method))
+            .Select(f => new Slice(f.Type, f.Method, f.File, f.Line));
+        var slices = named.Concat(others)
             .OrderBy(s => s.File, StringComparer.Ordinal).ThenBy(s => s.Type, StringComparer.Ordinal).ThenBy(s => s.Method, StringComparer.Ordinal)
             .ToList();
         var planned = listed.Exported.Where(e => e.Slice is not null && selected.Contains((e.Chapter, e.Title)))
@@ -75,9 +80,9 @@ public static partial class Beyond
             if (!File.Exists(file)) continue;
             var found = new SliceProbes(File.ReadAllText(file), ref nextId);
             probes[relative] = found;
-            if (planned.Contains(relative)) hooks.Add(file);
+            hooks.Add(file);
         }
-        var notes = BuildWithProbes(work, hooks, probes, planned);
+        var notes = BuildWithProbes(work, hooks, probes);
 
         var filter = listed.Created.Where(c => selected.Contains((c.Chapter, c.Title))).Select(c => c.Test).Distinct().Order(StringComparer.Ordinal).ToList();
         var whole = string.Join("|", filter.Select(t => $"FullyQualifiedName={t}"));
@@ -96,23 +101,27 @@ public static partial class Beyond
         foreach (var (file, found) in probes)
         {
             var skip = new List<Microsoft.CodeAnalysis.SyntaxNode>();
+            var unreached = new List<Microsoft.CodeAnalysis.SyntaxNode>();
             foreach (var slice in slices.Where(s => s.File == file))
             {
                 var methods = found.Methods(slice.Type, slice.Method);
                 var inside = found.Probes.Where(p => methods.Any(m => m.Span.Contains(p.Node.Span))).ToList();
-                var reached = planned.Contains(file) && (inside.Count == 0
+                var reached = inside.Count == 0
                     ? listed.Exported.Any(e => e.Slice == slice && selected.Contains((e.Chapter, e.Title)))
-                    : inside.Any(p => hit.Contains(p.Id)));
+                    : inside.Any(p => hit.Contains(p.Id));
                 if (reached) continue;
                 var line = methods.Count > 0 ? found.LineOf(methods[0].Identifier.SpanStart) : slice.Line;
                 beyond.Add(new Unreached(file, line, $"the whole slice ({slice.Type.Split('.', '+')[^1]}.{slice.Method})", "slice"));
-                skip.AddRange(methods);
+                unreached.AddRange(methods);
             }
-            if (!planned.Contains(file)) continue;
             var wiring = found.Wiring(slices.Where(s => s.File == file).SelectMany(s => found.Methods(s.Type, s.Method)).ToList<Microsoft.CodeAnalysis.SyntaxNode>());
             wired += wiring.Count;
             skip.AddRange(wiring);
-            beyond.AddRange(found.NotReached(file, hit, skip));
+            // a slice that never ran is one line, and its refusals: the plan didn't ask for those either.
+            // In a file no planned scenario names, only the refusals count
+            beyond.AddRange(found.NotReached(file, hit, [.. skip, .. unreached]).Where(u => planned.Contains(file) || u.Kind == "refusal"));
+            if (unreached.Count > 0)
+                beyond.AddRange(found.NotReached(file, hit, skip, unreached).Where(u => u.Kind == "refusal"));
         }
         if (wired > 0) notes.Add($"not looked at: {wired} web endpoint method(s) in the slice files (no scenario can run them)");
 
@@ -136,13 +145,12 @@ public static partial class Beyond
     ]);
 
     // Writes the probes in and builds; where the compiler refuses one, it is changed or left out.
-    private static List<string> BuildWithProbes(Workspace work, Hooks hooks, SortedDictionary<string, SliceProbes> probes, HashSet<string> planned)
+    private static List<string> BuildWithProbes(Workspace work, Hooks hooks, SortedDictionary<string, SliceProbes> probes)
     {
         for (var attempt = 0; ; attempt++)
         {
             foreach (var (relative, found) in probes)
             {
-                if (!planned.Contains(relative)) continue;
                 var file = Path.Combine(work.Repo, relative);
                 File.WriteAllText(file, found.Instrument(hooks.For(file), hooks.Spec.GetValueOrDefault(file) ?? []));
             }
@@ -154,12 +162,12 @@ public static partial class Beyond
                 .Select(m => (File: Path.GetRelativePath(work.Repo, m.Groups["file"].Value.Trim()).Replace('\\', '/'), Line: int.Parse(m.Groups["line"].Value)))
                 .Distinct().ToList();
             foreach (var (file, line) in errors)
-                if (planned.Contains(file) && probes.TryGetValue(file, out var found))
+                if (probes.TryGetValue(file, out var found))
                     changed |= attempt < 4 ? found.Retreat(line) : found.GiveUpExpressions();
             if (!changed || attempt > 6) throw new Refusal($"the slice files don't build with probes in them:\n{Tail(work.Clean(build.Output))}");
         }
 
-        return probes.Where(p => planned.Contains(p.Key))
+        return probes
             .SelectMany(p => p.Value.Probes.Where(x => !x.IsStatement && x.Mode == ProbeMode.None).Select(x => $"not looked at (no probe fits): {p.Key}:{x.Line}  {SliceProbes.Tidy(x.Code)}"))
             .ToList();
     }
