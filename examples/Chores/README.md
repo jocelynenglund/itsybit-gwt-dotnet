@@ -44,11 +44,11 @@ Tests that are not in the plan (1)
 Code no planned scenario reaches:
 
 Refusals (1)
-  src/Chores/ClaimChore.cs:18  return Decision.Conflict("One chore at a time");
+  ✖ src/Chores/ClaimChore.cs:18  return Decision.Conflict("One chore at a time");
 
 Other branches (1)
   src/Chores/ClaimChore.cs:17  e => e.By == command.By
-gwt-beyond: --fail-on refusals: 1 refusal no planned scenario reaches
+✖ gwt-beyond: --fail-on refusals: 1 refusal no planned scenario reaches
 ```
 
 An agent can't approve its own decision by writing a test, because the test isn't in the plan.
