@@ -32,8 +32,11 @@ Refusals (1)
   out: no scenario can run it.
 - **`--all`** also shows the small fallbacks (`?? null`, `: 0`). **`--json`** gives the whole report
   for another program; small fallbacks are in it, with `"kind": "small"`.
-- **It only reports.** Exit 0 whether or not anything is listed; exit 2 for a wrong plan file, no
-  planned scenario with a test, or tests that can't be built or run.
+- **It only reports, unless you ask it to block.** Exit 0 whether or not anything is listed.
+  `--fail-on refusals` exits 1 when a refusal is listed, `--fail-on all` also for other branches and
+  whole slices; small fallbacks never block. Exit 2 always means it couldn't check: a wrong plan
+  file, no planned scenario with a test, or tests that can't be built or run. Start with `refusals`: most apps
+  have other branches listed from day one.
 - The same code and plan give the same output, byte for byte.
 
 ## What the app needs
