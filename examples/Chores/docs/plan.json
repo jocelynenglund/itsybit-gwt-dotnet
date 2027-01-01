@@ -1,0 +1,24 @@
+{
+  "format": "event-book-model",
+  "chapters": [
+    {
+      "name": "Chores",
+      "slices": [
+        {
+          "name": "Claim Chore",
+          "scenarios": [
+            {
+              "name": "Anybody can take a free chore"
+            },
+            {
+              "name": "A chore that isn't there can't be taken"
+            },
+            {
+              "name": "A taken chore stays taken"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
