@@ -111,7 +111,8 @@ It will probably list things on the first day, so don't block straight away:
    small app, or one built from its plan from the start.
 
 A plan for one new feature only knows that feature. Checked against a whole app, every older slice is
-listed as "the whole slice". `refusals` doesn't block on those; `all` does.
+listed as "the whole slice", with its refusals, and `--fail-on refusals` stops on them. Give it the
+plans of the other features too (`--plan` once for each file), or leave `--fail-on` out.
 
 ## What it doesn't tell you
 
